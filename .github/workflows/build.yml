@@ -1,0 +1,15 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - run: xcodebuild -project VideoTool.xcodeproj -target VideoTool -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build
+      - run: codesign --force --sign - build/Release-iphoneos/VideoTool.app
+      - run: mkdir Payload && cp -R build/Release-iphoneos/VideoTool.app Payload/ && zip -r VideoTool.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VideoTool-ipa
+          path: VideoTool.ipa
